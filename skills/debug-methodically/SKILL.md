@@ -8,7 +8,7 @@ description: Systematic root-cause debugging discipline for persistent or non-ob
 A debugging discipline that enforces root-cause investigation before any fix.
 It prevents the most expensive debugging failure mode: patching symptoms
 while the real cause compounds underneath. Adapted from Superpowers'
-systematic-debugging, tuned for opencode's orchestrator + specialist model.
+systematic-debugging, tuned for opencode's main agent + specialist model.
 
 ## When to use
 
@@ -112,7 +112,7 @@ will compound the damage.
 
 Instead:
 
-1. Surface the failure pattern to the orchestrator and the user. Describe
+1. Surface the failure pattern to the main agent and the user. Describe
    what each attempt fixed and what new symptom it exposed.
 2. Request an `@oracle` architectural review of the subsystem. The question
    is not "how do we fix this bug" but "is our model of this subsystem

@@ -12,8 +12,18 @@ the individual skills separately, do not also install this one - they overlap.
 
 The concepts are adapted from OpenSpec (planning taxonomy, baseline/delta specs)
 and Superpowers (execution contracts, systematic debugging, structured review),
-rebuilt for the orchestrator + specialist dispatch model: the orchestrator owns
+rebuilt for the main agent + specialist dispatch model: the main agent owns
 the flow; specialists consume artifacts.
+
+`@oracle` is the named architectural reviewer this file defers to. It is provided
+by the oh-my-opencode preset family (both omo and omo-slim ship a `@oracle` with
+the same role - read-only architectural review), not by opencode core. spec-flow
+depends on the *capability* of an independent architectural review, not that
+specific name. If no review subagent is configured, either suggest the user pick
+a model with strong senior-architect capabilities, or automatically route the
+review to a more powerful model than the one doing the work - the concrete
+mechanism is up to you, but an unconfigured `@oracle` must still resolve to a
+strong, independent review, not to silence.
 
 ---
 
@@ -27,7 +37,7 @@ only escalates when the task warrants it.
 
 ### Tier 1: Tweak (no spec)
 Single file or a few lines, no/trivial behavior change, obvious cause and
-effect, low regression risk. Do it directly (orchestrator edits or dispatches
+effect, low regression risk. Do it directly (main agent edits or dispatches
 one `@fixer` lane). No artifacts. Verify by running the touched file's
 lint/typecheck/test.
 
@@ -50,6 +60,35 @@ Multi-file, cross-cutting, new capability or significant behavior change, high
 regression risk, multiple specialists. Run the full pipeline in Parts 2-6:
 `spec-plan` -> user approval -> `execution-contract` -> dispatch waves ->
 `review-gate` -> `spec-sync`. If also high-risk/multi-phase, wrap in `deepwork`.
+
+## Clarify before you tier (on-demand)
+
+Before routing, check whether the intent is **clear enough to plan against**. Most
+work is; some "I want to do something" isn't. This is the lightweight, on-demand
+explore step - not a document phase, not a heavy brainstorm. It is a short
+back-and-forth with the user, run only when the direction is not settled.
+
+**Trigger - only when ANY of these hold:**
+- The goal is vague (no target or boundary).
+- More than one plausible approach exists and the choice materially changes the work.
+- The request is an idea, not a requirement ("I've been thinking about...").
+- You cannot yet name the user-visible outcome.
+
+**Do NOT trigger** when the intent is clear and a single approach is obvious -
+that is the common case, and clarifying then is noise.
+
+**How to run it (the "tennis rally"):**
+1. **Think first.** Form your own working read: the goal, the boundary, the likely
+   approach. Do not ask blank questions.
+2. **Present it.** State your read compactly and ask whether it matches the user's
+   intent - "Here's what I think you want: X, bounded by Y, approach Z. Is that right?"
+3. **Compare.** If confirmed, intent is settled - proceed to tiering.
+4. **If corrected**, fold the user's point in and re-confirm once. Loop until aligned,
+   but keep it short - 1-2 exchanges, not an interview.
+5. **When aligned, stop clarifying and tier.**
+
+The goal: turn "I want to do something" into "here is the thing, roughly scoped"
+before any process weight is chosen. It decides **direction**, not **weight**.
 
 ## How to pick a tier
 1. High-risk or multi-phase with real dependencies? -> Tier 3 (+ deepwork if large).
@@ -211,6 +250,21 @@ prompt - do not paraphrase. Give the specialist its block + Global Constraints,
 not the whole contract. Fixer executes the block; designer owns the
 visual/interaction realization of a UI/UX task's Acceptance.
 
+## Verify before completion
+A task is not done when the code is written - it is done when the **Acceptance
+criteria have actually been run and passed**. Do not let review-gate be the first
+time anyone checks whether the work works. This is the on-the-way verification
+step, owned by the main agent (the agent that dispatched the task), closing
+the gap between "implemented" and "verified" before review.
+
+The dispatch prompt must require a **verification report**, not just code - the
+specialist runs each Acceptance criterion and reports the actual result
+(PASS/FAIL/NOT RUN + command/evidence). The coordinator's gate: any FAIL or NOT
+RUN means the task is not accepted as complete - route back, or amend the contract
+if the criterion is unverifiable (never fake a pass). A task with no report is
+NOT RUN. This is verification *before* completion, distinct from review-gate's
+review *afterward*; it reuses the contract's Acceptance fields - no new artifact.
+
 ## Keeping the contract honest
 If execution reveals a wrong block, **stop and amend the contract** before
 continuing - don't silently work around a broken contract. After completion, the
@@ -316,7 +370,7 @@ passes after). Implement the minimal change. Run regression test + full suite.
 If **3+ fix attempts fail** (each revealing a new symptom/location, or requiring
 larger restructuring), **stop**. Do not attempt a 4th fix. This pattern signals
 the architecture or mental model is wrong. Surface the failure pattern to the
-orchestrator/user. Request `@oracle` architectural review - the question is "is
+main agent/user. Request `@oracle` architectural review - the question is "is
 our model of this subsystem correct?" not "how do we fix this bug." Do not resume
 until the architectural question is resolved.
 

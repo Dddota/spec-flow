@@ -123,7 +123,7 @@ Rules:
 - **Name mismatch on MODIFIED/REMOVED/RENAMED:** the delta references a
   requirement name not in the baseline. This means either the baseline was
   already out of date, or the delta has a typo. Do not guess - surface the
-  mismatch to the orchestrator/user and resolve it explicitly.
+  mismatch to the main agent/user and resolve it explicitly.
 - **Partial MODIFIED block:** the delta's MODIFIED section is missing
   scenarios that exist in the baseline. This loses information. Require the
   delta author to provide the complete block before merging.

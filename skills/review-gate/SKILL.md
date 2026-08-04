@@ -16,7 +16,7 @@ risk before the change lands.
 
 ## When to use
 
-- A specialist (or the orchestrator) has completed an implementation task and
+- A specialist (or the main agent) has completed an implementation task and
   it needs review before being accepted.
 - A change touches behavior that must remain stable (regression risk).
 - Multiple specialists implemented interdependent pieces and the integration
@@ -103,7 +103,7 @@ convention as other `.slim/` state).
 
 > Reviewed: <files / diff range>
 > Against: execution-contract <slug> / spec <capability>
-> Reviewer: @oracle (code-level) or orchestrator
+> Reviewer: @oracle (code-level) or main agent
 
 ## Summary
 <2-3 sentences: what was reviewed, overall verdict>

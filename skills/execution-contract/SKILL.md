@@ -23,7 +23,7 @@ handoff lossless.
 - When a task's acceptance criteria are non-obvious and should be pinned
   before code is written.
 
-Do not use for: a single trivial edit the orchestrator performs directly, or
+Do not use for: a single trivial edit the main agent performs directly, or
 when a specialist is already executing and the work is mechanical.
 
 ## Relationship to other skills
@@ -100,7 +100,7 @@ specialist finds the right spot without searching. No "various files" or
 ### Interfaces
 The dependency contract between tasks. `Consumes` declares what this task
 needs from earlier tasks (precise signatures). `Produces` declares what later
-tasks will depend on. This is how the orchestrator decides parallel vs
+tasks will depend on. This is how the main agent decides parallel vs
 serial: tasks whose Produces/Consumes don't overlap can run in parallel.
 
 ### Acceptance
@@ -116,7 +116,7 @@ is genuinely undecided, the task is not contract-ready.
 
 ## Interface-based wave planning
 
-The orchestrator uses the `Interfaces` blocks to build an execution wave plan:
+The main agent uses the `Interfaces` blocks to build an execution wave plan:
 
 - **Wave 1 (parallel-safe):** tasks whose `Consumes` is empty or satisfied by
   existing code. Dispatch these concurrently to different specialists when
@@ -147,6 +147,39 @@ When dispatching a task to a specialist:
    describes behavior; the designer owns the visual/interaction realization.
 4. Do not give a specialist the entire contract - give it its task block and
    the Global Constraints.
+
+## Verify before you call it done
+
+A task is not "done" when the code is written - it is done when the **Acceptance
+criteria have actually been run and passed**. Do not let the review-gate be the
+first time anyone checks whether the work works. This is the on-the-way
+verification step, owned by the main agent (the agent that dispatched the
+task), that closes the gap between "implemented" and "verified" before review.
+
+**Rule:** every dispatched task returns with a **verification report**, not just
+code. The specialist must run the acceptance checks and report the result.
+
+**The dispatch prompt must require this.** When quoting a task block, add an
+explicit expectation:
+
+> After completing the steps, run each Acceptance criterion and report the
+> actual result (command + output / pass-fail). Do not claim done without
+> evidence.
+
+**Verification report - what the specialist returns:**
+- Each Acceptance criterion: **PASS / FAIL / NOT RUN** with the command/evidence.
+- Tests run and their result.
+- Any acceptance that could not be verified, and why.
+
+**The coordinator's gate:** whoever dispatched the task checks the report. If it
+shows any FAIL or NOT RUN, do **not** accept the task as complete. Either the task
+is not done (route back to the specialist), or the acceptance criterion cannot be
+verified (then the contract block is wrong - amend the contract, don't fake a
+pass). A task with no verification report is treated as NOT RUN.
+
+This is verification *before* completion, distinct from review-gate's review
+*after* completion. Review-gate checks quality; this checks that "it works" is
+actually established. It reuses the contract's Acceptance fields - no new artifact.
 
 ## Keeping the contract honest
 

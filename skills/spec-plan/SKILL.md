@@ -8,7 +8,7 @@ description: Structured planning for non-trivial features that need a durable, r
 Spec-plan produces a small set of structured markdown artifacts that make a
 planning decision durable, reviewable, and ready to hand off to implementation.
 It adapts OpenSpec's proposal/design/specs/tasks taxonomy to opencode's
-orchestrator + specialist model: the orchestrator owns planning and artifact
+main agent + specialist model: the main agent owns planning and artifact
 creation; specialists consume the artifacts during execution.
 
 This is a **planning** skill. It stops when the artifacts exist and the user has
@@ -26,7 +26,7 @@ shipping.
 - The change touches behavior that must remain stable (regression risk).
 
 Do not use for: single-file tweaks, doc edits, mechanical refactors with no
-behavior change, or anything the orchestrator can dispatch to one specialist in
+behavior change, or anything the main agent can dispatch to one specialist in
 one pass.
 
 ## Relationship to other skills
@@ -191,7 +191,7 @@ If a task is too vague to test, split it or define its acceptance condition.
 
 Before moving to implementation:
 
-1. The orchestrator confirms the artifact set is internally consistent
+1. The main agent confirms the artifact set is internally consistent
    (capabilities in proposal match spec files; tasks reference real
    requirements).
 2. Present a compact summary to the user: the change name, capability list,

@@ -31,7 +31,7 @@ behavior change, obvious cause and effect, low regression risk.
 **Examples:** fix a typo, rename a local variable, update a dependency
 version, adjust a constant, fix a lint warning, update docs.
 
-**Process:** do it directly. The orchestrator performs the edit or dispatches
+**Process:** do it directly. The main agent performs the edit or dispatches
 a single `@fixer` lane with a clear instruction. No artifacts, no contract,
 no review gate.
 
@@ -85,8 +85,39 @@ public API or contract.
 6. `spec-sync` - merge shipped deltas into the baseline, archive.
 
 For Tier 3 work that is also high-risk or multi-phase with dependencies,
-wrap the whole pipeline in `deepwork` for orchestrator-level phase gating
+wrap the whole pipeline in `deepwork` for main-agent-level phase gating
 and Oracle architectural reviews.
+
+## Clarify before you tier (on-demand)
+
+Before routing, check whether the intent is **clear enough to plan against**. Most
+work is; some "I want to do something" isn't. This is the lightweight, on-demand
+explore step - it is not a document phase, not a heavy brainstorm. It is a short
+back-and-forth with the user, run only when the direction is not yet settled.
+
+**Trigger - only when ANY of these hold:**
+- The goal is vague ("I want to improve X" with no target or boundary).
+- More than one plausible approach exists and the choice materially changes the work.
+- The request is an idea, not a requirement ("I've been thinking about...").
+- You cannot yet name the user-visible outcome.
+
+**Do NOT trigger** when the intent is clear and a single approach is obvious - that
+is the common case, and clarifying then is noise.
+
+**How to run it (the "tennis rally"):**
+1. **Think first.** Form your own working read: what you believe the goal is, the
+   boundary, and the likely approach. Do not ask blank questions.
+2. **Present it.** State your read compactly and ask whether it matches the user's
+   intent - "Here's what I think you want: X, bounded by Y, approach Z. Is that right?"
+3. **Compare.** If the user confirms, the intent is settled - proceed to tiering.
+4. **If the user corrects you**, take their point, fold it into your read, and
+   re-confirm once. Loop until aligned, but keep it short - this is 1-2 exchanges,
+   not an interview.
+5. **When aligned, stop clarifying and tier.**
+
+The goal is to turn "I want to do something" into "here is the thing, roughly
+scoped" before any process weight is chosen. It decides **direction**, not **weight**.
+The tiering below decides weight.
 
 ## How to pick a tier
 

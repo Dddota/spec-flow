@@ -5,7 +5,7 @@
 一套为 [opencode](https://opencode.ai) 打造的规划、执行与审查 skill 合集，
 融合了 [OpenSpec](https://github.com/Fission-AI/OpenSpec) 与
 [Superpowers](https://github.com/obra/superpowers) 的核心理念，并针对 opencode 的
-orchestrator + specialist 调度模型做了重新适配。
+调度主理人 + 执行者分工模型做了重新适配。
 
 ## 为什么有这个项目
 
@@ -13,22 +13,22 @@ OpenSpec 带来一套强大的**规划引擎**：proposal/design/specs/tasks 的
 场景化需求，以及防止规范腐化的基线/增量模型。Superpowers 带来一套强大的
 **执行纪律**：打通规划与实现的执行契约、系统化的根因调试、带熔断机制的结构化审查。
 
-spec-flow 把这两套思想引入 opencode 的 **orchestrator + specialist** 模型：
+spec-flow 把这两套思想引入 opencode 的 **调度主理人 + 执行者** 分工模型：
 一个 agent 负责规划与派发，其他 agent 执行有边界的工作。它要回答的问题是——
-这些概念在该模型中*如何落地*：是作为 orchestrator 遵循的纪律，还是作为 specialist
+这些概念在该模型中*如何落地*：是作为调度主理人遵循的纪律，还是作为执行者
 消费的产物，而不是把整个流程端到端包揽下来的自包含框架。
 
 最终的产物是一组纯 markdown 的 skill：没有 CLI、没有插件、没有 hooks。所有状态
 都以纯 markdown 存放在 `.slim/` 目录下。
 
-## OpenSpec + Superpowers 如何映射到 orchestrator 模型
+## OpenSpec + Superpowers 如何映射到调度主理人模型
 
 每个概念都是针对模型重新适配，而非照搬。下表列出每个想法的来源，以及 spec-flow
-在 orchestrator + specialist 语境下如何表达：
+在调度主理人 + 执行者分工下如何表达：
 
 | 概念 | 来源 | 在 spec-flow 中 |
 |---|---|---|
-| Proposal / design / specs / tasks 产物分类 | OpenSpec | `spec-plan` —— 由 orchestrator 撰写的产物 DAG；specialist 不做规划 |
+| Proposal / design / specs / tasks 产物分类 | OpenSpec | `spec-plan` —— 由调度主理人撰写的产物 DAG；执行者不做规划 |
 | 场景化需求（`#### Scenario:`、RFC 2119） | OpenSpec | `spec-plan` —— 同格式，复用为 `review-gate` 的行为基准 |
 | 基线 vs 增量规范模型 | OpenSpec | `spec-sync` —— `baseline/` 是活的唯一事实来源；每次变更的增量都会合并回去 |
 | ADDED / MODIFIED / REMOVED / RENAMED 操作 | OpenSpec | `spec-sync` —— 同操作；MODIFIED 必须复制整个需求块 |
@@ -40,9 +40,9 @@ spec-flow 把这两套思想引入 opencode 的 **orchestrator + specialist** �
 | 分层快速路径（不强制所有工作走全流程） | 综合 | `spec-flow` —— Tweak / Hotfix / Spec 路由 |
 
 统一的一点在于：**OpenSpec 和 Superpowers 各自端到端地把工作流握在自己手里。
-spec-flow 把这种"所有权"交还给 orchestrator，只留下产物和纪律。** 规划产物变成
-由 orchestrator 撰写、供 specialist 读取的内容；审查变成 orchestrator 用来放行的
-回执；升级变成对 `@oracle` 的委派。概念都保留下来，只是控制流跟着 orchestrator 走。
+spec-flow 把这种"所有权"交还给调度主理人，只留下产物和纪律。** 规划产物变成
+由调度主理人撰写、供执行者读取的内容；审查变成调度主理人用来放行的
+回执；升级变成对 `@oracle` 的委派。概念都保留下来，只是控制流跟着调度主理人走。
 
 ## 内容一览
 
@@ -63,7 +63,13 @@ skills/
 
 ### 简化层（日常工作）
 
-**`spec-flow`** 是默认入口。它会把每个任务路由到重量合适的流程：
+**`spec-flow`** 是默认入口。它先把方向想清楚（按需），再把任务路由到重量合适的流程：
+
+1. **按需澄清（方向层）**：路由前先判断需求是否清晰。大部分任务是清晰的，直接进
+   路由；只有目标模糊、有多个方案、或只是"想法"时才触发一次简短澄清——调度主理人
+   先自己形成判断，再拿去和用户对齐（1-2 轮来回，不是采访）。这决定**方向**，不决定
+   流程重量。
+2. **路由（重量层）**：用下面的表把澄清后的任务路由到合适重量的流程。
 
 | 层级 | 适用场景 | 流程 |
 |------|----------|------|
@@ -81,12 +87,12 @@ spec-plan ──▶ execution-contract ──▶ [实现] ──▶ review-gate 
    │                  │                      │             │             │
    │                  │                      │             │             └─ 增量合并到基线，归档
    │                  │                      │             └─ 代码级审查，严重级别 + 裁决
-   │                  │                      └─ specialist 执行任务块
+   │                  │                      └─ 执行者执行任务块
    │                  └─ 把任务展开为 Files/Interfaces/Acceptance/Steps
    └─ proposal/design/specs/tasks DAG
 ```
 
-对于大型、高风险、多阶段的工作，可以用 `deepwork` skill（orchestrator 的重型
+对于大型、高风险、多阶段的工作，可以用 `deepwork` skill（调度主理人的重型
 工作流）把整条流水线包起来，获得阶段门控和 `@oracle` 架构审查。
 
 ## Skill 概览
@@ -101,8 +107,16 @@ spec-plan ──▶ execution-contract ──▶ [实现] ──▶ review-gate 
 **这是本套件填补的最大缺口。** 它把 `tasks.md` 展开成每个任务都带四个必填字段的块：
 **Files**（精确路径 + 行锚点）、**Interfaces**（Consumes/Produces 签名——这一项
 决定了任务是并行还是串行批次执行）、**Acceptance**（可测条件）、**Steps**
-（具体步骤，不留占位符）。任何一个字段缺失都算契约违规。specialist 只会收到属于
+（具体步骤，不留占位符）。任何一个字段缺失都算契约违规。执行者只会收到属于
 它自己的任务块，永远不会拿到整份契约。
+
+**完成前验证（补"交付前确认真的行了"的缺口）：** 一个任务不是"代码写完"就算完成，
+而是 **Acceptance 可测条件被真正跑过并通过**才算。派发时强制要求执行者返回
+**验证报告**（每个 Acceptance 判 PASS/FAIL/NOT RUN + 命令/证据），而不是只交代码。
+派发方把关（即调度主理人）：任何 FAIL 或 NOT RUN 都不算完成
+——退回执行者，或当验收条件本身不可验证时改契约（绝不伪造通过）。这和
+review-gate 区分开：review-gate 是完成**后**的代码质量审查，验证是完成**前**确认
+"能跑"。它复用契约的 Acceptance 字段，不新增产物。
 
 ### spec-sync
 规范的防腐层。它把"活"的 `baseline/` 与每次变更的增量（ADDED/MODIFIED/REMOVED/
@@ -123,24 +137,29 @@ RENAMED 操作）分开存放，再把已验证、已发版的增量合并回基
 反复出现 blocker 时，也会升级到 `@oracle`。
 
 ### spec-flow
-路由器。用分层快速路径（Tweak/Hotfix/Spec）给流程定"重量"。中途可以升档或降档。
-原则是：用能让工作安全完成的最小流程。
+路由器。先按需澄清方向（目标模糊/多方案/只是想法时，用 1-2 轮简短来回对齐），再用
+分层快速路径（Tweak/Hotfix/Spec）给流程定"重量"。中途可以升档或降档。原则是：用能
+让工作安全完成的最小流程。澄清决定方向，路由决定重量，两者分开。
 
 ## 在任何 opencode 安装上都能用
 
-spec-flow 是针对 opencode 的 orchestrator + specialist 调度模型写的。这个模型是
-opencode 原生的——一个 agent 负责规划与派发，其他 agent 执行有边界的工作——而
-`@oracle`（架构审查）也是 orchestrator 层的概念。整个项目不依赖 opencode 之上的
-任何特定配置层。
+spec-flow 是针对 opencode 的调度主理人 + 执行者分工模型写的。这个模型是
+opencode 原生的——一个 agent 负责规划与派发，其他 agent 执行有边界的工作。`@oracle`
+这个具名审查 agent 由 oh-my-opencode 预设家族（omo 和 omo-slim 都内置同名 `@oracle`，
+职责一致——只读架构审查）提供，不是 opencode 核心自带的；spec-flow 依赖的是"独立
+架构审查"这个**能力**，而不是 `@oracle` 这个名字——在纯 opencode 上，任何配置的
+只读审查 subagent 或人工审查都能顶上同一个角色。
 
 部分 skill 里会提到一些配套 skill（`deepwork`、`worktrees`、`verification-planning`、
 `simplify`）和 `@oracle` 架构审查 agent。这些**都不是硬性依赖**。它们描述的是
 "当这些能力存在时如何接入，不存在时如何降级"：
 
-- 提到 `deepwork` -> "用 orchestrator 的重型工作流做阶段门控"，有就用；没有就退回到
+- 提到 `deepwork` -> "用调度主理人的重型工作流做阶段门控"，有就用；没有就退回到
   带阶段间审查的顺序执行。
 - 提到 `@oracle` -> "请你的资深 / 架构 subagent 做审查"，或者换成你配置的任何审查
-  subagent，再或者由人工来审。
+  subagent，再或者由人工来审。如果没配置审查 subagent，那就**建议用户挑选一个具备资深
+  架构审查能力的模型**，或者**自动把审查路由到比干活那个更强的模型**。具体机制由你定
+  ——关键是"没配 `@oracle`"时仍要落到一次强而独立的审查，而不是静默跳过。
 - 提到 `worktrees` -> "用你顺手的方式隔离工作（分支、worktree 等）"。
 - `.slim/` 状态目录是唯一的路径约定——别的路径都行，只要保持 git-ignored 且 opencode
   可读。
@@ -204,9 +223,9 @@ opencode 容器。
 
 ## 设计原则
 
-1. **orchestrator 拥有流程。** 每个 skill 都是 orchestrator 要遵循的纪律。specialist
+1. **调度主理人拥有流程。** 每个 skill 都是调度主理人要遵循的纪律。specialist
    只消费产物，不抢夺流程控制权。这样 OpenSpec 的规划分类法和 Superpowers 的执行纪律
-   就能和 orchestrator 调度共存，不会出现互相打架的控制流。
+   就能和调度主理人调度共存，不会出现互相打架的控制流。
 
 2. **无二进制依赖。** 纯 markdown，没有 CLI、没有 npm 包、没有 JS 插件、没有 hooks，
    也就没有额外的故障面。
@@ -236,7 +255,7 @@ opencode 容器。
   3-fail 升级规则、带严重级别的结构化审查、修复循环熔断。
 
 spec-flow 既不是 fork，也不是 wrapper。它是对这些想法的从头重建，为的是适配
-orchestrator + specialist 模型。具体的集成点可以看各个 skill 的 `## When to use`
+调度主理人 + 执行者分工模型。具体的集成点可以看各个 skill 的 `## When to use`
 和 `## Relationship to other skills` 章节。
 
 ## 许可证
